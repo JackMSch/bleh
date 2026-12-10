@@ -3,17 +3,25 @@
 <body>
 
 <input type="file" id="fileInput" accept=".gba" />
-  
+
 <div style="width:640px;height:480px;max-width:100%">
   <div id="game"></div>
 </div>
 
 <script type="text/javascript">
   const input = document.getElementById('fileInput');
+  let emulatorStarted = false;
 
   input.addEventListener('change', (event) => {
     const file = event.target.files[0];
     if (!file) return;
+
+    if (emulatorStarted) {
+      // EmulatorJS does not reliably re-init in place; reload to pick another ROM
+      location.reload();
+      return;
+    }
+    emulatorStarted = true;
 
     console.log('File name:', file.name);
     console.log('File size (bytes):', file.size);
@@ -21,25 +29,14 @@
     window.EJS_player = '#game';
     window.EJS_core = 'gba';
     window.EJS_gameUrl = URL.createObjectURL(file);
+    window.EJS_gameName = file.name.replace(/\.gba$/i, '');
     window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-  
+
     const script = document.createElement('script');
     script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
     document.body.appendChild(script);
-
-    // Example: read as an ArrayBuffer (useful for binary files like ROMs)
-    const reader = new FileReader();
-    reader.onload = () => {
-      const arrayBuffer = reader.result;
-      console.log('Loaded bytes:', arrayBuffer.byteLength);
-    };
-    reader.readAsArrayBuffer(file);
   });
-  EJS_player = '#game';
-  EJS_core = 'gba'; // Uses mGBA by default
-  EJS_gameUrl = rom; // URL to your ROM file
-  EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
 </script>
-<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+
 </body>
 </html>
